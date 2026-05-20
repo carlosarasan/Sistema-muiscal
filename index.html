@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Sistema Musical</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: #111;
+      color: white;
+      font-family: Arial, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .box {
+      width: 100%;
+      max-width: 430px;
+      background: #1f1f1f;
+      padding: 25px;
+      border-radius: 18px;
+      box-shadow: 0 0 30px rgba(0,0,0,.4);
+      text-align: center;
+    }
+
+    h1 {
+      margin-top: 0;
+    }
+
+    p {
+      color: #ccc;
+    }
+
+    select,
+    button {
+      width: 100%;
+      padding: 15px;
+      margin-top: 12px;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+    }
+
+    select {
+      background: #2b2b2b;
+      color: white;
+    }
+
+    button {
+      background: #00c853;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .pause {
+      background: #ff9800;
+    }
+
+    .stop {
+      background: #d50000;
+    }
+
+    audio {
+      width: 100%;
+      margin-top: 20px;
+    }
+
+    .status {
+      margin-top: 18px;
+      background: #333;
+      padding: 12px;
+      border-radius: 10px;
+      color: #00e676;
+      font-weight: bold;
+      word-break: break-word;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="box">
+
+  <h1>Sistema Musical</h1>
+
+  <p>Escolha sua faixa</p>
+
+  <select id="trackSelect">
+    <option value="Eu%20sei%20de%20um%20rio%201%20tenor.mp3">
+      Eu sei de um rio - 1º Tenor
+    </option>
+
+    <option value="Eu%20sei%20de%20um%20rio%202%20tenor.mp3">
+      Eu sei de um rio - 2º Tenor
+    </option>
+
+    <option value="Eu%20sei%20de%20um%20rio%20baritono.mp3">
+      Eu sei de um rio - Barítono
+    </option>
+
+    <option value="Eu%20sei%20de%20um%20rio%20playback.mp3">
+      Eu sei de um rio - Playback
+    </option>
+
+    <option value="vem%20a%20mim%201%20tenor.mp3">
+      Vem a mim - 1º Tenor
+    </option>
+
+    <option value="vem%20a%20mim%202%20tenor.mp3">
+      Vem a mim - 2º Tenor
+    </option>
+
+    <option value="vem%20a%20mim%20baritono.mp3">
+      Vem a mim - Barítono
+    </option>
+
+    <option value="vem%20a%20mim%20playback.mp3">
+      Vem a mim - Playback
+    </option>
+  </select>
+
+  <button onclick="carregarAudio()">Carregar áudio</button>
+
+  <audio id="player" controls preload="auto"></audio>
+
+  <button onclick="testarAudio()">Testar áudio</button>
+  <button onclick="iniciarTodos()">Iniciar todos</button>
+  <button class="pause" onclick="pausarTodos()">Pausar todos</button>
+  <button class="stop" onclick="pararTodos()">Parar todos</button>
+
+  <div class="status" id="status">Aguardando...</div>
+
+</div>
+
+<script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+
+<script>
+const socket = io();
+
+const player = document.getElementById("player");
+const trackSelect = document.getElementById("trackSelect");
+const statusBox = document.getElementById("status");
+
+let audioCarregado = false;
+let timerInicio = null;
+
+function caminhoAtual() {
+  return "/audio/" + trackSelect.value;
+}
+
+function carregarAudio() {
+  const caminho = caminhoAtual();
+
+  player.pause();
+  player.removeAttribute("src");
+  player.load();
+
+  player.setAttribute("src", caminho);
+  player.load();
+
+  audioCarregado = true;
+
+  statusBox.innerText = "Carregado: " + caminho;
+}
+
+function testarAudio() {
+  if (!audioCarregado) {
+    carregarAudio();
+  }
+
+  clearTimeout(timerInicio);
+
+  player.pause();
+  player.currentTime = 0;
+
+  player.play()
+    .then(() => {
+      statusBox.innerText = "Teste tocando!";
+    })
+    .catch((erro) => {
+      statusBox.innerText = "Erro ao tocar. Aperte o play do próprio player.";
+      console.log(erro);
+    });
+}
+
+function iniciarTodos() {
+  if (!audioCarregado) {
+    carregarAudio();
+  }
+
+  clearTimeout(timerInicio);
+
+  player.pause();
+  player.currentTime = 0;
+
+  socket.emit("play_all");
+
+  statusBox.innerText = "Comando enviado.";
+}
+
+function pausarTodos() {
+  socket.emit("pause_all");
+}
+
+function pararTodos() {
+  socket.emit("stop_all");
+}
+
+trackSelect.addEventListener("change", () => {
+  carregarAudio();
+});
+
+socket.on("connect", () => {
+  statusBox.innerText = "Conectado. Clique em carregar áudio.";
+});
+
+socket.on("start_music", () => {
+  statusBox.innerText = "Iniciando em 2 segundos...";
+
+  clearTimeout(timerInicio);
+
+  timerInicio = setTimeout(() => {
+    player.pause();
+    player.currentTime = 0;
+
+    player.play()
+      .then(() => {
+        statusBox.innerText = "Tocando!";
+      })
+      .catch((erro) => {
+        statusBox.innerText = "Clique em Testar áudio primeiro.";
+        console.log(erro);
+      });
+  }, 2000);
+});
+
+socket.on("pause_music", () => {
+  clearTimeout(timerInicio);
+  player.pause();
+  statusBox.innerText = "Pausado.";
+});
+
+socket.on("stop_music", () => {
+  clearTimeout(timerInicio);
+  player.pause();
+  player.currentTime = 0;
+  statusBox.innerText = "Parado.";
+});
+
+window.onload = () => {
+  carregarAudio();
+};
+</script>
+
+</body>
+</html>
