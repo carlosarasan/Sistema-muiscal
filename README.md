@@ -91,40 +91,11 @@ http://10.0.0.106:5000
 - Testar áudio
 - Iniciar todos
 
----
-
-## 💡 Desafios encontrados
-
-Durante o desenvolvimento foram enfrentados desafios relacionados a:
-
-- Sincronização entre dispositivos
-- Reprodução simultânea
-- Comunicação em tempo real
-- Alinhamento de faixas musicais
-- Controle remoto via rede local
 
 ---
 
-## 🔮 Melhorias futuras
-
-- Aplicativo Android
-- QR Code automático para conexão
-- Controle individual de volume
-- Sincronização mais precisa
-- Upload de novas músicas
-- Painel administrativo
-- Suporte a múltiplos grupos musicais
-
----
 
 ## 👨‍💻 Autor
 
 Carlos Daniel Araujo Santos
 
-Estudante de Bacharelado em Sistemas de Informação — IFNMG Campus Januária
-
-LinkedIn:
-(Adicionar link)
-
-GitHub:
-(Adicionar link)
